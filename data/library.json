@@ -3,9 +3,17 @@
     "id": "mercer",
     "name": "Mercer CFA Institute Global Pension Index 2025",
     "who": "Mercer, CFA Institute, Monash",
-    "measures": "National retirement systems. Adequacy 40%, sustainability 35%, integrity 25%, across more than 40 indicators.",
-    "gap": "Countries, not schemes. Africa is barely in the set.",
+    "measures": "National retirement systems. The 2026 edition, published under the Marsh and CFA Institute names, covers 55 systems, including Kenya. Adequacy, sustainability and integrity.",
+    "gap": "Countries, not schemes. A national score is not a score for one fund.",
     "url": "https://rpc.cfainstitute.org/sites/default/files/docs/research-reports/global-pension-index-2025_main-report_final.pdf"
+  },
+  {
+    "id": "absa",
+    "name": "Absa Africa Financial Markets Index 2026",
+    "who": "Absa and OMFIF",
+    "measures": "Twenty-nine African economies across six pillars, one of them pension-fund development.",
+    "gap": "A country market score. Useful context. It does not judge a scheme's governance.",
+    "url": "https://www.omfif.org/absa-africa-financial-markets-index-2026/"
   },
   {
     "id": "gptb",
