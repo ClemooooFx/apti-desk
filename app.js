@@ -324,9 +324,33 @@ function snapshot() {
   };
 }
 
-function meter(label, done, total) {
-  const width = total ? Math.max(0, Math.min(100, Math.round(100 * done / total))) : 0;
-  return `<div class="bar-row meter-row"><span>${esc(label)}</span><div class="track"><i style="width:${width}%"></i></div><b>${done}/${total}</b></div>`;
+function pct(done, total) {
+  return total ? Math.round((100 * done) / total) : 0;
+}
+
+function ring(label, percent, caption, tone) {
+  const shown = Math.max(0, Math.min(100, Math.round(percent)));
+  const radius = 36;
+  const circ = 2 * Math.PI * radius;
+  const dash = (shown / 100) * circ;
+  const arc = shown === 0 ? `0 ${circ}` : `${dash} ${circ - dash}`;
+  return `<article class="gauge ${tone || ""}">
+    <svg viewBox="0 0 100 100" role="img" aria-label="${esc(label)}, ${shown} percent, ${esc(caption)}">
+      <circle cx="50" cy="50" r="${radius}" class="gauge-track"></circle>
+      <circle cx="50" cy="50" r="${radius}" class="gauge-value" stroke-dasharray="${arc}" transform="rotate(-90 50 50)"></circle>
+      <text x="50" y="50" text-anchor="middle" dominant-baseline="central">${shown}%</text>
+    </svg>
+    <b>${esc(label)}</b>
+    <span>${esc(caption)}</span>
+  </article>`;
+}
+
+function countGauge(label, value, caption) {
+  return `<article class="gauge count">
+    <strong>${esc(value)}</strong>
+    <b>${esc(label)}</b>
+    <span>${esc(caption)}</span>
+  </article>`;
 }
 
 function roadFlags(p) {
@@ -375,96 +399,40 @@ function nowAt(flags) {
   return 100;
 }
 
-function legBrief(flag, p) {
-  if (flag.id === "read") {
-    return {
-      title: "This month: finish the public read",
-      lead: "Code the reports already in hand, and open the schemes nobody has checked. The number form and the scheme letters wait.",
-      bars: [
-        ["Reports coded", p.ready, p.ready + p.reading],
-        ["Schemes opened", p.opened, p.named]
-      ],
-      pending: [
-        `${p.reading} reports are in hand. None have all eight transparency checks coded.`,
-        `${p.unchecked} schemes have not been opened.`,
-        `${p.watch} watch marks go to the methods lead. The schemes stay in the universe.`,
-        "Data-sharing terms are not cleared, so the questionnaire stays a draft."
-      ],
-      next: "Next flag: counsel clears the terms. A letter then asks only for the documents the public read did not find."
-    };
-  }
-  if (flag.id === "terms") {
-    return {
-      title: "This month: clear the terms",
-      lead: "Counsel reviews data-sharing and cross-border terms. Finish any report that is still unread. Letters stay on hold.",
-      bars: [
-        ["Reports coded", p.ready, p.ready + p.reading],
-        ["Schemes opened", p.opened, p.named]
-      ],
-      pending: ["The questionnaire cannot go out as a final form until counsel has cleared it."],
-      next: "Next flag: the February pilot, and only with schemes that already pass the audit rule."
-    };
-  }
-  if (flag.id === "pilot") {
-    return {
-      title: "This month: the consented pilot",
-      lead: `${p.pilot} schemes already pass the audit rule. The pilot is that small set, after consent, not the full 85.`,
-      bars: [["Pilot-rule schemes", p.pilot, p.n], ["Letters sent", p.sent, p.n]],
-      pending: ["A scheme that fails the 31 December 2026 audit rule waits for the later cycle."],
-      next: "Next flag: Cape Town, Wednesday 3 March 2027. Launch the method."
-    };
-  }
-  return {
-    title: flag.title,
-    lead: flag.note,
-    bars: [["Letters sent", p.sent, p.n], ["Reports coded", p.ready, Math.max(p.ready + p.reading, 1)]],
-    pending: [flag.outcome],
-    next: "The assessed edition is March 2028, and only if the coverage gates hold."
-  };
-}
-
 function deskProgress() {
   const p = snapshot();
   const today = new Date();
-  const flags = roadFlags(p).map((flag) => Object.assign(flag, { state: flagState(flag, today) }));
+  const flags = roadFlags(p).map((flag) => Object.assign({}, flag, { state: flagState(flag, today) }));
   const current = flags.find((flag) => flag.state === "now") || flags.find((flag) => flag.state === "open") || flags[flags.length - 1];
-  const brief = legBrief(current, p);
+  const next = flags[flags.indexOf(current) + 1];
+  const reportTotal = p.ready + p.reading;
+  const reportRate = pct(p.ready, reportTotal);
+  const openRate = pct(p.opened, p.named);
+  const monthRate = Math.round((((reportTotal ? p.ready / reportTotal : 0) + (p.named ? p.opened / p.named : 0)) / 2) * 100);
   return `
     <div class="section-head">
       <h2>Where the work stands</h2>
       <p><a href="#roadmap">Open the roadmap</a></p>
     </div>
-    <div class="grid-2">
-      <section class="card">
-        <h2>Across the whole job</h2>
-        <p>The index scores how a scheme is governed. It does not score size or the return. Nothing has been scored.</p>
-        <h3>Accomplished</h3>
-        <ul class="rules">
-          <li>${p.named} of ${p.n} seats are named. ${p.gaps} Côte d'Ivoire seats stay empty on purpose.</li>
-          <li>${p.press} schemes are classified as press only.</li>
-          <li>${p.pilot} schemes already pass the February audit rule.</li>
-          <li>${p.sent} letters have been sent. Holding them is the correct position until the read and the terms are finished.</li>
-        </ul>
-        <h3>Still pending</h3>
-        <ul class="rules">
-          <li>${p.reading} reports in hand. A read is finished only when all eight transparency checks are coded. None are finished.</li>
-          <li>${p.unchecked} schemes not opened.</li>
-          <li>${p.watch} watch marks for the methods lead.</li>
-          <li>Terms not cleared. Questionnaire still a draft. ${p.signatureStarted} of ${p.signature} signature houses approached.</li>
-        </ul>
-      </section>
-      <section class="card meter">
-        <h2>${esc(brief.title)}</h2>
-        <p>${esc(brief.lead)}</p>
-        <div class="bars">
-          ${brief.bars.map(([label, done, total]) => meter(label, done, total)).join("")}
-        </div>
-        <ul class="rules">
-          ${brief.pending.map((line) => `<li>${esc(line)}</li>`).join("")}
-        </ul>
-        <p>${esc(brief.next)}</p>
-      </section>
+    <h3 class="gauge-kicker">Across the whole job</h3>
+    <div class="gauge-grid">
+      ${ring("Seats named", pct(p.named, p.n), `${p.named} / ${p.n}`)}
+      ${ring("Schemes opened", openRate, `${p.opened} / ${p.named}`)}
+      ${ring("Reports coded", reportRate, `${p.ready} / ${reportTotal}`)}
+      ${ring("Pilot-rule pass", pct(p.pilot, p.n), `${p.pilot} / ${p.n}`)}
+      ${ring("Signatures", pct(p.signatureStarted, p.signature), `${p.signatureStarted} / ${p.signature}`)}
+      ${ring("Letters", pct(p.sent, p.n), "Held", "held")}
     </div>
+    <h3 class="gauge-kicker">This month · ${esc(current.title)}</h3>
+    <div class="gauge-grid">
+      ${ring("Month rate", monthRate, "Reads and openings", "hero")}
+      ${ring("Reports coded", reportRate, `${p.ready} / ${reportTotal}`)}
+      ${ring("Schemes opened", openRate, `${p.opened} / ${p.named}`)}
+      ${ring("Terms", 0, "Not cleared", "held")}
+      ${ring("Questionnaire", 0, "Draft", "held")}
+      ${countGauge("Watch marks", p.watch, "Open")}
+    </div>
+    ${next ? `<p class="gauge-next">Next · ${esc(next.title)}</p>` : ""}
   `;
 }
 

@@ -347,10 +347,66 @@ tbody tr:hover { background: var(--sky-tint); }
 .refresh-steps li.done { color: var(--green-dark); }
 .refresh-error { color: var(--warn); }
 
-.meter h3, .card h3 { margin: 16px 0 8px; font-size: 16px; }
-.meter-row { margin-bottom: 8px; }
-.meter-row b { font-variant-numeric: tabular-nums; }
-.meter .bar-row { grid-template-columns: 148px 1fr 58px; }
+.gauge-kicker {
+  margin: 18px 0 10px;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--green-dark);
+}
+.gauge-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
+.gauge {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 8px 12px;
+  text-align: center;
+}
+.gauge svg { width: 112px; height: 112px; display: block; margin: 0 auto; }
+.gauge.hero svg { width: 132px; height: 132px; }
+.gauge-track { fill: none; stroke: var(--sky-tint); stroke-width: 8; }
+.gauge-value { fill: none; stroke: var(--green); stroke-width: 8; stroke-linecap: butt; }
+.gauge text {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 800;
+  fill: var(--ocean);
+}
+.gauge.hero text { font-size: 18px; }
+.gauge b { display: block; margin-top: 6px; font-size: 13px; color: var(--ocean); }
+.gauge span, .gauge strong {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.gauge.count strong {
+  height: 112px;
+  display: grid;
+  place-items: center;
+  font-family: var(--display);
+  font-size: 42px;
+  font-weight: 800;
+  color: var(--ocean);
+  line-height: 1;
+}
+.gauge.held .gauge-value { stroke: var(--line); }
+.gauge.held text { fill: var(--muted); }
+.gauge-next {
+  margin: 12px 0 0;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ocean);
+}
 
 .race-scroll { overflow-x: auto; margin-top: 8px; }
 .race-board { position: relative; min-width: 980px; height: 390px; }
@@ -445,6 +501,7 @@ tbody tr:hover { background: var(--sky-tint); }
   nav { flex-direction: row; flex-wrap: wrap; }
   .rail-note { margin-top: 8px; }
   .stats, .weights, .grid-2, .grid-3, .form-row { grid-template-columns: 1fr; }
+  .gauge-grid { grid-template-columns: 1fr 1fr; }
   .main { padding: 24px 16px 48px; }
   .bar-row { grid-template-columns: 1fr; }
 }
