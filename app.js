@@ -96,8 +96,8 @@ function shell(body) {
       <aside class="rail">
         <a class="mark" href="#desk">
           <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-            <rect width="36" height="36" rx="8" fill="#d7b56a"/>
-            <path d="M7 24c4-9 6-9 11 0s7 9 11 0" fill="none" stroke="#123246" stroke-width="2.2"/>
+            <rect width="36" height="36" rx="8" fill="#1EBA15"/>
+            <path d="M6 24c4-9 6-9 12 0s8 9 12 0" fill="none" stroke="#0F3758" stroke-width="2.2"/>
           </svg>
           <span>
             <strong>APTI</strong>
