@@ -6,6 +6,7 @@ const VIEWS = [
   ["results", "Results"],
   ["questions", "Questions"],
   ["desk", "Desk", "The work"],
+  ["roadmap", "Roadmap"],
   ["schemes", "Schemes"],
   ["evidence", "Evidence"],
   ["numbers", "Numbers"],
@@ -296,6 +297,177 @@ function pageQuestions() {
   `;
 }
 
+function snapshot() {
+  const rows = data.schemes;
+  const named = count(rows, (row) => row.stage !== "Needs a name");
+  const reading = count(rows, (row) => row.stage === "Read the report");
+  const unchecked = count(rows, (row) => row.stage === "Not yet checked");
+  const press = count(rows, (row) => row.stage === "Press only");
+  const ready = count(rows, (row) => row.stage === "Ready to request");
+  const sent = count(rows, (row) => row.response && row.response !== "Not sent");
+  const signature = sponsors().filter((item) => item.role === "Signature");
+  const signatureStarted = signature.filter((item) => (state.sponsorStatus[item.id] || "Not approached") !== "Not approached").length;
+  return {
+    n: rows.length,
+    named,
+    gaps: rows.length - named,
+    reading,
+    unchecked,
+    press,
+    ready,
+    sent,
+    pilot: count(rows, (row) => row.pilot === "Yes"),
+    watch: count(rows, (row) => row.watch),
+    opened: named - unchecked,
+    signature: signature.length,
+    signatureStarted
+  };
+}
+
+function meter(label, done, total) {
+  const width = total ? Math.max(0, Math.min(100, Math.round(100 * done / total))) : 0;
+  return `<div class="bar-row meter-row"><span>${esc(label)}</span><div class="track"><i style="width:${width}%"></i></div><b>${done}/${total}</b></div>`;
+}
+
+function roadFlags(p) {
+  const readDone = p.reading === 0 && p.unchecked === 0;
+  return [
+    { id: "named", start: "2026-10-01", date: "2026-12-07", title: "Seats named", outcome: `${p.named} of ${p.n} named`, note: "Two Côte d'Ivoire seats stay empty on purpose.", done: p.gaps <= 2 },
+    { id: "read", start: "2026-12-07", date: "2026-12-31", title: "Public read", outcome: `${p.ready} of ${p.ready + p.reading} reports coded`, note: `${p.unchecked} schemes have not been opened.`, done: readDone },
+    { id: "terms", start: "2026-12-31", date: "2027-01-31", title: "Terms cleared", outcome: "Counsel, then the questionnaire", note: "A letter stays unsent until this is done.", done: false },
+    { id: "pilot", start: "2027-01-31", date: "2027-02-28", title: "February pilot", outcome: `${p.pilot} schemes already qualify`, note: "Consented schemes that pass the audit rule only.", done: false },
+    { id: "forum", start: "2027-02-28", date: "2027-03-03", title: "Cape Town launch", outcome: "The method, not a rank", note: "Forum 2–5 March. APTI is introduced on Wednesday 3 March.", done: false },
+    { id: "recruit", start: "2027-03-03", date: "2027-04-30", title: "Recruitment opens", outcome: "Letters at full scale", note: "Most schemes still need the next set of accounts.", done: false },
+    { id: "cycle", start: "2027-04-30", date: "2027-09-30", title: "Reference date", outcome: "Full-cycle accounts", note: "30 September 2027. The audit cut-off is 30 March 2026.", done: false },
+    { id: "review", start: "2027-09-30", date: "2028-02-15", title: "Factual review", outcome: "Appeals and sign-off", note: "The institution sees the facts before anything is published.", done: false },
+    { id: "edition", start: "2028-02-15", date: "2028-03-31", title: "Assessed edition", outcome: "Only if the gates hold", note: "90% evidence overall and 80% in each pillar, inside a large enough cohort.", done: false }
+  ];
+}
+
+function flagState(flag, today) {
+  if (flag.done) return "done";
+  const t = today.getTime();
+  if (t > Date.parse(flag.date)) return "open";
+  if (t > Date.parse(flag.start)) return "now";
+  return "ahead";
+}
+
+function flagAt(index, count) {
+  if (count <= 1) return 50;
+  return 8 + (index / (count - 1)) * 84;
+}
+
+function nowAt(flags) {
+  const today = Date.now();
+  const points = [{ time: Date.parse("2026-10-01"), at: 0 }].concat(
+    flags.map((flag, index) => ({ time: Date.parse(flag.date), at: flagAt(index, flags.length) })),
+    [{ time: Date.parse("2028-03-31"), at: 100 }]
+  );
+  for (let i = 0; i < points.length - 1; i += 1) {
+    const a = points[i];
+    const b = points[i + 1];
+    if (today <= b.time) {
+      const span = b.time - a.time || 1;
+      const u = Math.min(1, Math.max(0, (today - a.time) / span));
+      return a.at + u * (b.at - a.at);
+    }
+  }
+  return 100;
+}
+
+function legBrief(flag, p) {
+  if (flag.id === "read") {
+    return {
+      title: "This month: finish the public read",
+      lead: "Code the reports already in hand, and open the schemes nobody has checked. The number form and the scheme letters wait.",
+      bars: [
+        ["Reports coded", p.ready, p.ready + p.reading],
+        ["Schemes opened", p.opened, p.named]
+      ],
+      pending: [
+        `${p.reading} reports are in hand. None have all eight transparency checks coded.`,
+        `${p.unchecked} schemes have not been opened.`,
+        `${p.watch} watch marks go to the methods lead. The schemes stay in the universe.`,
+        "Data-sharing terms are not cleared, so the questionnaire stays a draft."
+      ],
+      next: "Next flag: counsel clears the terms. A letter then asks only for the documents the public read did not find."
+    };
+  }
+  if (flag.id === "terms") {
+    return {
+      title: "This month: clear the terms",
+      lead: "Counsel reviews data-sharing and cross-border terms. Finish any report that is still unread. Letters stay on hold.",
+      bars: [
+        ["Reports coded", p.ready, p.ready + p.reading],
+        ["Schemes opened", p.opened, p.named]
+      ],
+      pending: ["The questionnaire cannot go out as a final form until counsel has cleared it."],
+      next: "Next flag: the February pilot, and only with schemes that already pass the audit rule."
+    };
+  }
+  if (flag.id === "pilot") {
+    return {
+      title: "This month: the consented pilot",
+      lead: `${p.pilot} schemes already pass the audit rule. The pilot is that small set, after consent, not the full 85.`,
+      bars: [["Pilot-rule schemes", p.pilot, p.n], ["Letters sent", p.sent, p.n]],
+      pending: ["A scheme that fails the 31 December 2026 audit rule waits for the later cycle."],
+      next: "Next flag: Cape Town, Wednesday 3 March 2027. Launch the method."
+    };
+  }
+  return {
+    title: flag.title,
+    lead: flag.note,
+    bars: [["Letters sent", p.sent, p.n], ["Reports coded", p.ready, Math.max(p.ready + p.reading, 1)]],
+    pending: [flag.outcome],
+    next: "The assessed edition is March 2028, and only if the coverage gates hold."
+  };
+}
+
+function deskProgress() {
+  const p = snapshot();
+  const today = new Date();
+  const flags = roadFlags(p).map((flag) => Object.assign(flag, { state: flagState(flag, today) }));
+  const current = flags.find((flag) => flag.state === "now") || flags.find((flag) => flag.state === "open") || flags[flags.length - 1];
+  const brief = legBrief(current, p);
+  return `
+    <div class="section-head">
+      <h2>Where the work stands</h2>
+      <p><a href="#roadmap">Open the roadmap</a></p>
+    </div>
+    <div class="grid-2">
+      <section class="card">
+        <h2>Across the whole job</h2>
+        <p>The index scores how a scheme is governed. It does not score size or the return. Nothing has been scored.</p>
+        <h3>Accomplished</h3>
+        <ul class="rules">
+          <li>${p.named} of ${p.n} seats are named. ${p.gaps} Côte d'Ivoire seats stay empty on purpose.</li>
+          <li>${p.press} schemes are classified as press only.</li>
+          <li>${p.pilot} schemes already pass the February audit rule.</li>
+          <li>${p.sent} letters have been sent. Holding them is the correct position until the read and the terms are finished.</li>
+        </ul>
+        <h3>Still pending</h3>
+        <ul class="rules">
+          <li>${p.reading} reports in hand. A read is finished only when all eight transparency checks are coded. None are finished.</li>
+          <li>${p.unchecked} schemes not opened.</li>
+          <li>${p.watch} watch marks for the methods lead.</li>
+          <li>Terms not cleared. Questionnaire still a draft. ${p.signatureStarted} of ${p.signature} signature houses approached.</li>
+        </ul>
+      </section>
+      <section class="card meter">
+        <h2>${esc(brief.title)}</h2>
+        <p>${esc(brief.lead)}</p>
+        <div class="bars">
+          ${brief.bars.map(([label, done, total]) => meter(label, done, total)).join("")}
+        </div>
+        <ul class="rules">
+          ${brief.pending.map((line) => `<li>${esc(line)}</li>`).join("")}
+        </ul>
+        <p>${esc(brief.next)}</p>
+      </section>
+    </div>
+  `;
+}
+
 function pageDesk() {
   const rows = data.schemes;
   const named = count(rows, (row) => row.stage !== "Needs a name");
@@ -338,6 +510,7 @@ function pageDesk() {
     <div class="weights">
       ${data.pillars.map((pillar) => `<article class="weight"><b>${pillar.weight}%</b><span>${esc(pillar.name)}</span><br>${esc(pillar.codes)}</article>`).join("")}
     </div>
+    ${deskProgress()}
     <div class="section-head">
       <h2>Coverage by country</h2>
       <p>Kenya and South Africa hold ten seats. Every other country holds five.</p>
@@ -564,6 +737,41 @@ function pageLibrary() {
   `;
 }
 
+function pageRoadmap() {
+  const p = snapshot();
+  const today = new Date();
+  const flags = roadFlags(p).map((flag, index, all) => Object.assign(flag, {
+    state: flagState(flag, today),
+    at: flagAt(index, all.length),
+    side: index % 2 === 0 ? "up" : "down"
+  }));
+  const here = Math.max(0, Math.min(100, nowAt(flags)));
+  const when = today.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const current = flags.find((flag) => flag.state === "now" || flag.state === "open");
+  return `
+    <p class="kicker">Roadmap</p>
+    <h1>From a named universe to a method in Cape Town, and a rank only in 2028.</h1>
+    <p class="lede">Today is ${esc(when)}. The marker sits on ${esc(current ? current.title : "the assessed edition")}. The Wednesday 3 March 2027 flag is the conference launch: the method and the confidential pilot. The last flag is the first assessed edition, in March 2028, if the coverage gates hold.</p>
+    <div class="race-scroll">
+      <div class="race-board">
+        <div class="race-rail" aria-hidden="true"><i style="width:${here}%"></i><b class="race-now" style="left:${here}%">Now</b></div>
+        <ol class="race-flags">
+          ${flags.map((flag) => {
+            const label = `<div><b>${esc(flag.title)}</b><small>${esc(flag.date.slice(8, 10).replace(/^0/, ""))} ${esc(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"][Number(flag.date.slice(5, 7)) - 1])} ${esc(flag.date.slice(0, 4))}</small><span>${esc(flag.outcome)}</span></div>`;
+            const pennant = `<span class="pennant" aria-hidden="true"></span>`;
+            return `<li class="flag ${flag.side} ${flag.state}" style="left:${flag.at}%">${flag.side === "up" ? label + pennant : pennant + label}</li>`;
+          }).join("")}
+        </ol>
+      </div>
+    </div>
+    <p class="legend"><span class="done">Done</span><span class="now">Now</span><span class="ahead">Ahead</span><span class="open">Still open</span></p>
+    <div class="section-head"><h2>What each flag is for</h2></div>
+    <ol class="flag-list">
+      ${flags.map((flag) => `<li class="${flag.state}"><b>${esc(flag.title)}</b> <span class="tag ink">${esc(flag.state === "now" ? "Now" : flag.state === "done" ? "Done" : flag.state === "open" ? "Still open" : "Ahead")}</span><p>${esc(flag.note)} ${esc(flag.outcome)}.</p></li>`).join("")}
+    </ol>
+  `;
+}
+
 function pagePlan() {
   return `
     <p class="kicker">Sequence</p>
@@ -688,6 +896,7 @@ function render() {
     results: pageResults,
     questions: pageQuestions,
     desk: pageDesk,
+    roadmap: pageRoadmap,
     schemes: pageSchemes,
     evidence: pageEvidence,
     numbers: pageNumbers,
