@@ -1,0 +1,101 @@
+[
+  {
+    "id": "cfa",
+    "role": "Signature",
+    "name": "CFA Institute",
+    "with": "Mercer and the Monash Centre for Financial Studies",
+    "why": "They already co-sponsor a global pension index: CFA Institute funds it, Mercer publishes it, and Monash does the research. That is the right shape for a named partner who does not score the schemes.",
+    "url": "https://rpc.cfainstitute.org/sites/default/files/docs/research-reports/global-pension-index-2025_main-report_final.pdf",
+    "order": 1
+  },
+  {
+    "id": "cem",
+    "role": "Signature",
+    "name": "CEM Benchmarking",
+    "with": "Top1000funds.com",
+    "why": "They published the Global Pension Transparency Benchmark. The 2025 edition was the last. It scored public disclosure for the five largest organisations in 15 countries, including South Africa. APTI is the African scheme-level report that benchmark did not write.",
+    "url": "https://global-pension-transparency-benchmark.top1000funds.com/",
+    "order": 2
+  },
+  {
+    "id": "tai",
+    "role": "Signature",
+    "name": "Thinking Ahead Institute",
+    "with": "WTW",
+    "why": "Their Global Pension Assets Study counts the pools. In the 2026 edition South Africa is one of 22 markets, at USD 361 billion. They do not score how an African scheme is governed.",
+    "url": "https://www.thinkingaheadinstitute.org/research-papers/global-pension-assets-study-2026/",
+    "order": 3
+  },
+  {
+    "id": "fsd",
+    "role": "Signature",
+    "name": "FSD Africa",
+    "with": "African Pension Supervisors Association",
+    "why": "They commissioned the January 2026 landscape of pension systems and asset managers in all 54 countries. Ask them to back the scheme-level index as the next step, and to open the supervisors.",
+    "url": "https://fsdafrica.org/publication/landscape-study-report-a-comprehensive-assessment-of-pension-systems-and-asset-management-industry-in-africa/",
+    "order": 4
+  },
+  {
+    "id": "allianz",
+    "role": "Research",
+    "name": "Allianz Research",
+    "with": "",
+    "why": "The 2025 Global Pension Report scores 71 national systems on reform pressure. Useful as a peer for method. It does not score schemes.",
+    "url": "https://www.allianz.com/en/economic_research/insights/publications/specials_fmo/250130-Allianz-global-pension-report.html",
+    "order": 5
+  },
+  {
+    "id": "aon",
+    "role": "Research",
+    "name": "Aon",
+    "with": "",
+    "why": "The 2025/26 Global Pension Risk Survey covers more than 500 sponsors in 10 countries. A global research name, not an African scheme study.",
+    "url": "https://www.aon.com/en/insights/reports/aon-2025-2026-global-pension-risk-survey",
+    "order": 6
+  },
+  {
+    "id": "riscura",
+    "role": "Research",
+    "name": "RisCura",
+    "with": "Bright Africa",
+    "why": "Bright Africa is the best-known African institutional-investor series. The pensions editions stopped after 2021. Keep them as a research partner: they advise funds, so they should not be the name on the index.",
+    "url": "https://riscura.com/insights/research/bright-africa/",
+    "order": 7
+  },
+  {
+    "id": "pinbox",
+    "role": "Research",
+    "name": "pinBox Solutions",
+    "with": "",
+    "why": "They helped design Rwanda's Ejo Heza. They are the specialist on informal and digital pensions, which is the voluntary cohort and the forum's coverage question.",
+    "url": "https://www.pinboxsolutions.com/",
+    "order": 8
+  },
+  {
+    "id": "altf",
+    "role": "Research",
+    "name": "Africa Long-Term Finance Initiative",
+    "with": "AfDB, GIZ and Making Finance Work for Africa",
+    "why": "Their scoreboard is the existing African country benchmark. Pensions appear as a source of long-term money. APTI adds the governance of the schemes that hold it.",
+    "url": "https://altf.afdb.org/en/cms/scoreboard-framework",
+    "order": 9
+  },
+  {
+    "id": "oecd",
+    "role": "Technical",
+    "name": "OECD, ISSA and IOPS",
+    "with": "",
+    "why": "Technical reviewers, not commercial sponsors. OECD holds the comparable pension statistics. ISSA and IOPS are where the supervisors already sit. A methods review from one of them is worth more than a logo.",
+    "url": "https://www.oecd.org/pensions/",
+    "order": 10
+  },
+  {
+    "id": "sanlam",
+    "role": "Track",
+    "name": "Sanlam Benchmark",
+    "with": "Alexander Forbes Research Institute",
+    "why": "The two long-running South African retirement surveys. Sanlam's 2025 Benchmark is the 44th edition. Use them for member and employer evidence. Both handle retirement money, so they belong on a forum track, not on the index.",
+    "url": "https://www.sanlamonline.co.za/corporate/retirement/benchmark-symposium/research",
+    "order": 11
+  }
+]

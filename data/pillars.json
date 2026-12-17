@@ -1,0 +1,60 @@
+[
+  {
+    "id": "G",
+    "name": "Governance",
+    "weight": 30,
+    "codes": "G1–G8",
+    "covers": "The mandate, the board, conflicts, decision rights, trustee skill, the audit, procurement, and risk oversight.",
+    "documents": [
+      {"code": "D1", "name": "Governing instrument", "also": "The charter, the law or the trust deed."},
+      {"code": "D2", "name": "Board and committee structure", "also": "The public test is T2."},
+      {"code": "D3", "name": "Minutes", "also": "Also read for investment breaches."},
+      {"code": "D5", "name": "Risk register", "also": "Also read for liquidity."},
+      {"code": "D6", "name": "Audited accounts and the management letter", "also": "Critical item. The public test is T1."}
+    ]
+  },
+  {
+    "id": "I",
+    "name": "Investment",
+    "weight": 25,
+    "codes": "I1–I8",
+    "covers": "Policy, asset mix, manager selection, liquidity, custody, performance, cost, and limit breaches.",
+    "documents": [
+      {"code": "D4", "name": "Investment policy and mandates", "also": ""},
+      {"code": "D7", "name": "Actuarial and investment reports", "also": "Also read for retirement outcomes."},
+      {"code": "D8", "name": "Custodian and valuation records", "also": ""},
+      {"code": "D9", "name": "Procurement and manager selection", "also": "Also read for executive accountability."}
+    ]
+  },
+  {
+    "id": "T",
+    "name": "Transparency",
+    "weight": 15,
+    "codes": "T1–T8",
+    "covers": "Whether a member or the public can actually find the accounts, the governance statement, the net return, the fees, a plain-language statement, the reporting date, the stewardship report, and the complaints result.",
+    "documents": [
+      {"code": "D10", "name": "Member report and benefit statement", "also": "This is the only document this pillar owns. T1 tests D6, T2 tests D2, T6 is the publication date, T7 tests D13, T8 tests D11. Mark those on the disclosure profile. Do not send a second letter."}
+    ]
+  },
+  {
+    "id": "M",
+    "name": "Member outcomes",
+    "weight": 15,
+    "codes": "M1–M8",
+    "covers": "Payment times, arrears, complaints, funding or adequacy, access, record quality, service channels, and education.",
+    "documents": [
+      {"code": "D11", "name": "Complaints and service reports", "also": "Counts and standards, not case files. With the letter, also ask for contribution arrears (Q7), payment times (Q8) and record-accuracy counts (Q10). No member names."}
+    ]
+  },
+  {
+    "id": "R",
+    "name": "Resilience",
+    "weight": 15,
+    "codes": "R1–R8",
+    "covers": "Cyber, continuity, privacy, climate, stewardship, fraud, systems, and critical suppliers.",
+    "documents": [
+      {"code": "D12", "name": "Cyber, privacy, continuity and suppliers", "also": "Ask for the fraud framework and the whistleblowing route with this item. No raw vulnerability files."},
+      {"code": "D13", "name": "Responsible-investment and stewardship reports", "also": "The public test is T7."}
+    ]
+  }
+]

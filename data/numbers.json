@@ -1,0 +1,15 @@
+[
+  {"code": "Q1", "name": "Net investment return", "applies": "All", "use": "Dashboard", "from": "Investment report (D7) and often the member report (D10). Five years means five reports, or a history table."},
+  {"code": "Q2", "name": "Inflation for the same years", "applies": "All", "use": "Dashboard", "from": "The national statistics office, not the scheme. Real return is calculated from Q1 and Q2."},
+  {"code": "Q3", "name": "Benchmark return", "applies": "All", "use": "Dashboard", "from": "The investment policy (D4) names the benchmark. The yearly result is in the investment report (D7), when they publish it."},
+  {"code": "Q4", "name": "Total investment and management cost", "applies": "All", "use": "Evidence for the cost practice", "from": "Fee notes in the accounts (D6) and manager agreements (D9) give pieces. One total, in basis points of average assets, is rarely printed."},
+  {"code": "Q5", "name": "Asset mix and concentration", "applies": "All", "use": "Evidence for the allocation practice", "from": "Investment report (D7) and the notes to the accounts (D6). The largest issuer and the top ten are often missing."},
+  {"code": "Q6", "name": "Funding ratio", "applies": "C1 only", "use": "Dashboard, never beside a defined-contribution scheme", "from": "The actuarial valuation inside D7, with the date and the main assumptions."},
+  {"code": "Q7", "name": "Contribution arrears", "applies": "C1, C2, C3", "use": "Evidence for the arrears practice", "from": "The accounts sometimes show one receivable. The 0–90, 91–180 and over-180 split is a separate schedule."},
+  {"code": "Q8", "name": "Benefit-payment times", "applies": "All", "use": "Evidence for the service practice", "from": "The service report (D11). Annual reports rarely print the median days."},
+  {"code": "Q9", "name": "Complaints received and resolved", "applies": "All", "use": "Evidence for the complaints practice", "from": "The service report (D11), when they produce one."},
+  {"code": "Q10", "name": "Member-record accuracy", "applies": "All", "use": "Evidence for the data practice", "from": "The errors and duplicates report. It is almost never in the annual report."},
+  {"code": "Q11", "name": "Statements, portal use, education reach", "applies": "All", "use": "Evidence for engagement", "from": "The member report (D10) sometimes says statements went out. Portal use and education reach sit in a separate note."},
+  {"code": "Q12", "name": "Breaches, open audit points, test dates", "applies": "All", "use": "Evidence for control practices", "from": "The breach log, the auditor's management letter with D6, and the cyber and continuity note with D12."},
+  {"code": "Q13", "name": "Assets and member counts", "applies": "All", "use": "Context only", "from": "The audited accounts (D6). This is the line most often complete from the papers alone."}
+]

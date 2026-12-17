@@ -1,0 +1,74 @@
+[
+  {
+    "id": "mercer",
+    "name": "Mercer CFA Institute Global Pension Index 2025",
+    "who": "Mercer, CFA Institute, Monash",
+    "measures": "National retirement systems. Adequacy 40%, sustainability 35%, integrity 25%, across more than 40 indicators.",
+    "gap": "Countries, not schemes. Africa is barely in the set.",
+    "url": "https://rpc.cfainstitute.org/sites/default/files/docs/research-reports/global-pension-index-2025_main-report_final.pdf"
+  },
+  {
+    "id": "gptb",
+    "name": "Global Pension Transparency Benchmark 2025",
+    "who": "Top1000funds.com and CEM Benchmarking",
+    "measures": "Public disclosure only, across governance, performance, costs and responsible investing. Five largest organisations in 15 countries. South Africa is in the set. This was the final edition.",
+    "gap": "Public documents only, and one African country. The series has ended.",
+    "url": "https://global-pension-transparency-benchmark.top1000funds.com/"
+  },
+  {
+    "id": "gpast",
+    "name": "Global Pension Assets Study 2026",
+    "who": "Thinking Ahead Institute and WTW",
+    "measures": "Size and asset mix in 22 markets. Assets in those markets were USD 68.3 trillion. South Africa was USD 361 billion.",
+    "gap": "It counts the money. It does not score governance or member outcomes.",
+    "url": "https://www.thinkingaheadinstitute.org/research-papers/global-pension-assets-study-2026/"
+  },
+  {
+    "id": "allianz",
+    "name": "Allianz Global Pension Report 2025",
+    "who": "Allianz Research",
+    "measures": "Reform pressure in 71 national systems, using 40 parameters scored from 1 to 7.",
+    "gap": "Country systems. No scheme-level evidence.",
+    "url": "https://www.allianz.com/en/economic_research/insights/publications/specials_fmo/250130-Allianz-global-pension-report.html"
+  },
+  {
+    "id": "fsd",
+    "name": "Landscape of pension systems and asset management in Africa",
+    "who": "FSD Africa, with APSA and PAFMA, January 2026",
+    "measures": "All 54 countries. Formal coverage is about 9 to 10 percent of working-age people. Defined benefit is still the main model in 38 countries. Micro-pensions are mapped.",
+    "gap": "An industry landscape. No score for an individual scheme. APTI has to sit beside this report, not repeat it.",
+    "url": "https://fsdafrica.org/wp-content/uploads/2026/02/Landscape-study-pension-and-asset-management-systems-02.02.2026.pdf"
+  },
+  {
+    "id": "altf",
+    "name": "Africa Long-Term Finance Scoreboard",
+    "who": "AfDB, FSD Africa, GIZ and MFW4A",
+    "measures": "A country benchmark of long-term finance. Pension assets are one source.",
+    "gap": "Markets, not trustees, costs, complaints or continuity controls.",
+    "url": "https://altf.afdb.org/en/cms/scoreboard-framework"
+  },
+  {
+    "id": "bright",
+    "name": "Bright Africa Pensions, 2020 and 2021",
+    "who": "RisCura",
+    "measures": "African pension assets, then estimated near USD 350 billion, plus coverage and the shift away from domestic bonds.",
+    "gap": "A scene-setter. No indicator score, and no pensions edition since 2021.",
+    "url": "https://brightafrica.riscura.com/downloads/pension-industry-report-2021/"
+  },
+  {
+    "id": "sanlam",
+    "name": "Sanlam Benchmark 2025",
+    "who": "Sanlam",
+    "measures": "The 44th South African survey: 74 employer funds, 168 umbrella employers and 506 consumers, on communication, advice and impact investing.",
+    "gap": "One country, and it records what people say. It is not an evidence score.",
+    "url": "https://www.sanlamonline.co.za/corporate/retirement/benchmark-symposium/research"
+  },
+  {
+    "id": "pinbox",
+    "name": "A template to jumpstart digital micro-pension inclusion in Africa",
+    "who": "pinBox Solutions",
+    "measures": "How to reach informal workers, drawn from the build of Ejo Heza.",
+    "gap": "Coverage design. Not the governance of the large schemes.",
+    "url": "https://africapsa.org/wp-content/uploads/2024/02/pinBox-Book_A-Template-to-Jumpstart-Digital-Micro-Pension-Inclusion-in-Africa.pdf"
+  }
+]
