@@ -643,12 +643,120 @@ function pageNumbers() {
   `;
 }
 
+const NAME_QUEUE = ["cfa", "cem", "fsd", "tai"];
+const NAME_STEP = {
+  "Not approached": 0,
+  Drafting: 25,
+  Sent: 50,
+  "In conversation": 75,
+  Signed: 100,
+  "Not a fit": 0
+};
+
+function sponsorStatusOf(id) {
+  return state.sponsorStatus[id] || "Not approached";
+}
+
+function sponsorMoved(status) {
+  return status !== "Not approached" && status !== "Drafting";
+}
+
+function dayStamp(iso) {
+  const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  return `${Number(iso.slice(8, 10))} ${months[Number(iso.slice(5, 7)) - 1]}`;
+}
+
+function liveName(list) {
+  for (const id of NAME_QUEUE) {
+    if (!list.some((item) => item.id === id)) continue;
+    const status = sponsorStatusOf(id);
+    if (status === "Signed") return { id, won: true };
+    if (status !== "Not a fit") return { id, won: false };
+  }
+  return { id: null, won: false };
+}
+
+function letterPosture(item, list) {
+  const status = sponsorStatusOf(item.id);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const name = liveName(list);
+  const aheadClear = (item.nameAfter || []).every((id) => sponsorStatusOf(id) === "Not a fit");
+  const offersName = item.letter === "Signature" || (item.nameAfter && aheadClear && name.id === item.id);
+  if (item.letter === "Shelf" || !item.send) {
+    return { status, tone: "held", label: "After the launch", kind: "Shelf" };
+  }
+  if (offersName && name.won && item.id === name.id) {
+    return { status, tone: "done", label: "Signed", kind: "Signature" };
+  }
+  if (offersName && name.id !== item.id) {
+    return { status, tone: "wait", label: "Name stays ahead", kind: "Signature" };
+  }
+  if (sponsorMoved(status)) return { status, tone: "done", label: status, kind: item.letter };
+  const send = new Date(`${item.send}T00:00:00`);
+  if (today >= send) return { status, tone: "due", label: "Send now", kind: offersName ? "Signature" : item.letter };
+  return { status, tone: "ahead", label: dayStamp(item.send), kind: offersName ? "Signature" : item.letter };
+}
+
+function outreachWaves(list) {
+  const groups = [];
+  list.filter((item) => item.send && item.letter !== "Shelf").forEach((item) => {
+    let group = groups.find((entry) => entry.send === item.send);
+    if (!group) {
+      group = { send: item.send, items: [] };
+      groups.push(group);
+    }
+    group.items.push(item);
+  });
+  return groups.sort((a, b) => a.send.localeCompare(b.send));
+}
+
 function pageSponsors() {
-  const list = sponsors().filter((item) => ui.role === "All" || item.role === ui.role);
+  const all = sponsors();
+  const list = all.filter((item) => ui.role === "All" || item.role === ui.role);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const weekEnd = new Date(today);
+  weekEnd.setDate(weekEnd.getDate() + 7);
+  const scheduled = all.filter((item) => item.send && item.letter !== "Shelf");
+  const thisWeek = scheduled.filter((item) => new Date(`${item.send}T00:00:00`) <= weekEnd);
+  const weekSent = thisWeek.filter((item) => sponsorMoved(sponsorStatusOf(item.id))).length;
+  const overdue = scheduled.filter((item) => letterPosture(item, all).tone === "due");
+  const sent = scheduled.filter((item) => sponsorMoved(sponsorStatusOf(item.id)));
+  const replies = sent.filter((item) => ["In conversation", "Signed"].includes(sponsorStatusOf(item.id)));
+  const name = liveName(all);
+  const nameItem = all.find((item) => item.id === name.id);
+  const nameRate = nameItem ? NAME_STEP[sponsorStatusOf(nameItem.id)] || 0 : 0;
+  const waves = outreachWaves(all);
   return `
-    <p class="kicker">Signature of the report</p>
-    <h1>Who can put their name on the index.</h1>
-    <p class="lede">The forum's signature partnership is the naming right for the Two Oceans Pension Trust Index. Put a research house, a professional body, a university centre, or a development funder on that line. A manager or administrator of the schemes themselves belongs on a track.</p>
+    <p class="kicker">Outreach</p>
+    <h1>One naming letter, then the research letters beside it.</h1>
+    <p class="lede">The name on APTI can sit with one house. CFA Institute is first, and the offer stays there until you mark it Not a fit. Set the status as each letter moves. The gauges read that status.</p>
+    <div class="gauge-grid cols-4">
+      ${ring("This week", thisWeek.length ? Math.round(100 * weekSent / thisWeek.length) : 0, `${weekSent} / ${thisWeek.length}`)}
+      ${ring("Naming right", nameRate, nameItem ? nameItem.name : "None open")}
+      ${countGauge("Overdue", overdue.length, overdue.length ? "Send" : "Clear")}
+      ${ring("Replies", sent.length ? Math.round(100 * replies.length / sent.length) : 0, `${replies.length} in hand`)}
+    </div>
+    <h3 class="gauge-kicker">When the letters go</h3>
+    <div class="wave-grid">
+      ${waves.map((wave) => {
+        const done = wave.items.filter((item) => sponsorMoved(sponsorStatusOf(item.id))).length;
+        const send = new Date(`${wave.send}T00:00:00`);
+        const tone = done === wave.items.length ? "done" : send <= today ? "due" : "";
+        return `<article class="wave ${tone}">
+          <p class="when">${esc(formatDay(wave.send))}</p>
+          <b>${done}/${wave.items.length}</b>
+          <span>${wave.items.map((item) => esc(item.name)).join(" · ")}</span>
+        </article>`;
+      }).join("")}
+    </div>
+    <div class="rule-row">
+      <article class="card"><h3>One name</h3><p>CFA Institute, then CEM, then FSD Africa, then the Thinking Ahead Institute. The next letter offers the name only after you mark the house ahead Not a fit.</p></article>
+      <article class="card"><h3>Beside it</h3><p>The 12 January research letters, the February methods review, and the track letter do not offer the name.</p></article>
+      <article class="card"><h3>The ask</h3><p>A technical review, or research support kept off the score. Not a seat with the assessors.</p></article>
+      <article class="card"><h3>Leave out</h3><p>Scheme files, member records, a first-ever claim, a promise of returns, and any paid line in the report.</p></article>
+    </div>
     <div class="filters">
       ${select("role", ["All", "Signature", "Research", "Technical", "Track"], ui.role)}
     </div>
@@ -663,26 +771,34 @@ function pageSponsors() {
       <textarea name="why" placeholder="Why they belong in this conversation"></textarea>
     </form>
     <div class="grid-2">
-      ${list.map(sponsorCard).join("") || `<p class="empty">No one in this group yet.</p>`}
+      ${list.map((item) => sponsorCard(item, all)).join("") || `<p class="empty">No one in this group yet.</p>`}
     </div>
   `;
 }
 
-function sponsorCard(item) {
-  const status = state.sponsorStatus[item.id] || "Not approached";
+function sponsorCard(item, all) {
+  const book = all || sponsors();
+  const posture = letterPosture(item, book);
   const note = state.sponsorNote[item.id] || "";
+  const tagClass = posture.tone === "due" ? "gold" : posture.tone === "held" || posture.tone === "wait" ? "ink" : "gold";
   return `<article class="sponsor">
     <header>
       <h3>${esc(item.name)}</h3>
-      <span class="tag ${item.role === "Signature" ? "gold" : "ink"}">${esc(item.role)}</span>
+      <span class="tag ${tagClass}">${esc(posture.label)}</span>
     </header>
     ${item.with ? `<p class="with">${esc(item.with)}</p>` : ""}
-    <p>${esc(item.why)}</p>
+    <dl class="letter-facts">
+      ${item.who ? `<div><dt>Write to</dt><dd>${esc(item.who)}</dd></div>` : ""}
+      ${item.route ? `<div><dt>Route</dt><dd>${esc(item.route)}</dd></div>` : ""}
+      ${item.copy ? `<div><dt>Copy</dt><dd>${esc(item.copy)}</dd></div>` : ""}
+      ${item.basis ? `<div><dt>Basis</dt><dd>${esc(item.basis)}</dd></div>` : ""}
+      ${item.ask ? `<div><dt>Ask</dt><dd>${esc(item.ask)}</dd></div>` : ""}
+    </dl>
     ${item.url ? `<p style="margin-top:8px"><a href="${esc(item.url)}" target="_blank" rel="noopener">Open the source</a></p>` : ""}
     <select class="status" data-sponsor-status="${esc(item.id)}">
-      ${SPONSOR_STATUS.map((option) => `<option ${option === status ? "selected" : ""}>${esc(option)}</option>`).join("")}
+      ${SPONSOR_STATUS.map((option) => `<option ${option === posture.status ? "selected" : ""}>${esc(option)}</option>`).join("")}
     </select>
-    <textarea class="note" data-sponsor-note="${esc(item.id)}" placeholder="What we said, and what comes next">${esc(note)}</textarea>
+    <textarea class="note" data-sponsor-note="${esc(item.id)}" placeholder="Progress update: date, who replied, what they said">${esc(note)}</textarea>
   </article>`;
 }
 
