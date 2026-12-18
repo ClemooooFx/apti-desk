@@ -512,12 +512,32 @@ function countryTable() {
   </table></div>`;
 }
 
+function findingFor(n) {
+  return (data.findings || []).find((item) => item.n === n) || null;
+}
+
+const FILE_LABEL = {
+  accounts: "Accounts found",
+  press: "Press only",
+  list: "List or law only",
+  none: "No public file",
+  unnamed: "Unnamed"
+};
+
 function pageSchemes() {
   const rows = filteredSchemes();
+  const notes = data.findings || [];
+  const fileCount = (kind) => notes.filter((item) => item.file === kind).length;
   return `
-    <p class="kicker">Universe</p>
-    <h1>The 85 seats.</h1>
-    <p class="lede">Filter the register, open a scheme, and keep a desk status. The reading note and the reason for a watch mark stay in the workbook. This public desk keeps the queue.</p>
+    <p class="kicker">Public-file pass · 18 Dec 2026</p>
+    <h1>What is public, scheme by scheme.</h1>
+    <p class="lede">Click a row. The note opens over the list. It records the public file found for that scheme, the next step, and the links. The eight transparency checks are still to be coded. Letters stay unsent.</p>
+    <section class="stats">
+      ${stat(fileCount("accounts"), "Accounts or a report found")}
+      ${stat(fileCount("press"), "Press only")}
+      ${stat(fileCount("list"), "List, law, or sponsor note")}
+      ${stat(fileCount("unnamed") + fileCount("none"), "Still without a named file")}
+    </section>
     <div class="filters">
       <input id="q" type="search" placeholder="Search schemes" value="${esc(ui.q)}">
       ${select("country", ["All"].concat(countries()), ui.country)}
@@ -526,7 +546,7 @@ function pageSchemes() {
     </div>
     <div class="table-wrap">
       <table>
-        <thead><tr><th></th><th>Scheme</th><th>Country</th><th>Cohort</th><th>Public position</th><th>Desk</th><th>Your status</th></tr></thead>
+        <thead><tr><th></th><th>Scheme</th><th>Country</th><th>Cohort</th><th>Public file</th><th>Desk</th><th>Your status</th></tr></thead>
         <tbody>
           ${rows.map(schemeRow).join("") || `<tr><td colspan="7" class="empty">Nothing matches these filters.</td></tr>`}
         </tbody>
@@ -538,12 +558,14 @@ function pageSchemes() {
 
 function schemeRow(row) {
   const status = state.schemeStatus[row.n] || "Queue";
+  const found = findingFor(row.n);
+  const file = FILE_LABEL[found && found.file] || row.publicStatus;
   return `<tr data-open="${row.n}">
     <td>${row.n}</td>
     <td class="name">${esc(row.name)}${row.watch ? ' <span class="tag warn">Watch</span>' : ""}</td>
     <td>${esc(row.country)}</td>
     <td><span class="tag ink">${esc(row.cohort || "–")}</span></td>
-    <td>${esc(row.publicStatus)}</td>
+    <td>${esc(file)}</td>
     <td>${esc(row.stage)}</td>
     <td>${esc(status)}</td>
   </tr>`;
@@ -564,37 +586,53 @@ function drawer(row) {
   if (!row) return "";
   const status = state.schemeStatus[row.n] || "Queue";
   const note = state.schemeNote[row.n] || "";
-  const link = String(row.link || "");
-  const href = /^https?:\/\//i.test(link) ? `<a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a>` : "No public link on the scan yet.";
+  const found = findingFor(row.n);
+  const sources = (found && found.sources) || [];
+  const sourceList = sources.length
+    ? `<ul class="source-list">${sources.map((item) => `<li><a href="${esc(item.url)}" target="_blank" rel="noopener">${esc(item.label)}</a></li>`).join("")}</ul>`
+    : `<p>No public link was found in this pass.</p>`;
   return `<div class="drawer-back" data-action="close">
-    <aside class="drawer" role="dialog" aria-label="${esc(row.name)}">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-label="${esc(row.name)}">
       <button class="close" type="button" data-action="close">Close</button>
-      <p class="kicker">${esc(row.country)} · ${esc(COHORT[row.cohort] || "Not assigned")}</p>
+      <p class="kicker">${esc(row.country)} · ${esc(COHORT[row.cohort] || "Not assigned")} · ${esc(FILE_LABEL[found && found.file] || "Not reviewed")}</p>
       <h2>${esc(row.name)}</h2>
-      ${row.watch ? '<p><span class="tag warn">Watch mark</span> The methods lead reviews this before anyone is called ready. The reason is in the workbook.</p>' : ""}
-      <dl>
-        <dt>Regulator</dt><dd>${esc(row.regulator || "—")}</dd>
-        <dt>Year-end</dt><dd>${esc(row.yearEnd || "—")}</dd>
-        <dt>Audit</dt><dd>${esc(row.audit || "—")}</dd>
-        <dt>Pilot rule</dt><dd>${esc(row.pilot || "—")}</dd>
-        <dt>Full-cycle rule</dt><dd>${esc(row.fullCycle || "—")}</dd>
-        <dt>Public position</dt><dd>${esc(row.publicStatus || "—")}</dd>
-        <dt>Desk stage</dt><dd>${esc(row.stage || "—")}</dd>
-        <dt>Legal mandate</dt><dd>${esc(row.legal || "—")}</dd>
-        <dt>Request</dt><dd>${esc(row.requestType || "—")}</dd>
-        <dt>Documents still to ask</dt><dd>${esc(row.docsToRequest ?? "—")} of 13</dd>
-        <dt>Contact</dt><dd>${esc(row.contactRole || "—")}</dd>
-        <dt>Response</dt><dd>${esc(row.response || "—")}</dd>
-        <dt>Link</dt><dd>${href}</dd>
-      </dl>
-      <label>Your status
-        <select class="status" data-scheme-status="${row.n}">
-          ${SCHEME_STATUS.map((item) => `<option ${item === status ? "selected" : ""}>${esc(item)}</option>`).join("")}
-        </select>
-      </label>
-      <label>Note on this machine
-        <textarea class="note" data-scheme-note="${row.n}">${esc(note)}</textarea>
-      </label>
+      ${row.watch ? '<p><span class="tag warn">Watch mark</span> The methods lead reviews this before anyone is called ready. The reason stays in the workbook.</p>' : ""}
+      <div class="drawer-grid">
+        <section>
+          <h3>What was found</h3>
+          <p>${esc(found ? found.found : "No public-file note yet.")}</p>
+          <h3>Next step</h3>
+          <p>${esc(found ? found.next : "Open the public file before a letter is drafted.")}</p>
+          <h3>Published sources</h3>
+          ${sourceList}
+          <p class="with">Public-file pass ${esc(found ? found.checked : "not run")}.</p>
+        </section>
+        <section>
+          <h3>Register</h3>
+          <dl>
+            <dt>Regulator</dt><dd>${esc(row.regulator || "—")}</dd>
+            <dt>Year-end</dt><dd>${esc(row.yearEnd || "—")}</dd>
+            <dt>Audit</dt><dd>${esc(row.audit || "—")}</dd>
+            <dt>Pilot rule</dt><dd>${esc(row.pilot || "—")}</dd>
+            <dt>Full-cycle rule</dt><dd>${esc(row.fullCycle || "—")}</dd>
+            <dt>Public position</dt><dd>${esc(row.publicStatus || "—")}</dd>
+            <dt>Desk stage</dt><dd>${esc(row.stage || "—")}</dd>
+            <dt>Legal mandate</dt><dd>${esc(row.legal || "—")}</dd>
+            <dt>Request</dt><dd>${esc(row.requestType || "—")}</dd>
+            <dt>Documents still to ask</dt><dd>${esc(row.docsToRequest ?? "—")} of 13</dd>
+            <dt>Contact</dt><dd>${esc(row.contactRole || "—")}</dd>
+            <dt>Response</dt><dd>${esc(row.response || "—")}</dd>
+          </dl>
+          <label>Your status
+            <select class="status" data-scheme-status="${row.n}">
+              ${SCHEME_STATUS.map((item) => `<option ${item === status ? "selected" : ""}>${esc(item)}</option>`).join("")}
+            </select>
+          </label>
+          <label>Note on this machine
+            <textarea class="note" data-scheme-note="${row.n}">${esc(note)}</textarea>
+          </label>
+        </section>
+      </div>
     </aside>
   </div>`;
 }
@@ -1137,7 +1175,7 @@ function onImport(event) {
 }
 
 async function boot() {
-  const names = ["schemes", "sponsors", "library", "pillars", "numbers", "plan"];
+  const names = ["schemes", "findings", "sponsors", "library", "pillars", "numbers", "plan"];
   const files = await Promise.all(names.map((name) => fetch(`data/${name}.json`).then((response) => {
     if (!response.ok) throw new Error(name);
     return response.json();
