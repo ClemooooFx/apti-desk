@@ -661,9 +661,13 @@ function sponsorMoved(status) {
   return status !== "Not approached" && status !== "Drafting";
 }
 
-function dayStamp(iso) {
+function formatDay(iso) {
   const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-  return `${Number(iso.slice(8, 10))} ${months[Number(iso.slice(5, 7)) - 1]}`;
+  return `${Number(iso.slice(8, 10))} ${months[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
+}
+
+function dayStamp(iso) {
+  return formatDay(iso).replace(/ \d{4}$/, "");
 }
 
 function liveName(list) {
